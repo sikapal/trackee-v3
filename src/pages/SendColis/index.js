@@ -428,7 +428,6 @@ const handleSubmit = async () => {
 
 export default SendColis
 */
-
 import React, { useState, useEffect} from 'react'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import Breadcrumbs from '@mui/material/Breadcrumbs'
@@ -454,10 +453,27 @@ const StyledBreadcrumb = styled(Chip)(({ theme }) => {
 const SendColis = () => {
     
     const { deliveryId } = useParams();
+
+  const [showChoice, setShowChoice] = useState(true);
+  const [importPackageId, setImportPackageId] = useState('');
+  const [importType, setImportType] = useState('');
+  
+  // ✅ Ajout pour corriger les erreurs
+  const [externalDestination, setExternalDestination] = useState('');
+  const cameroonCities = [
+    "Douala",
+    "Yaoundé",
+    "Bafoussam",
+    "Garoua",
+    "Maroua",
+    "Bertoua",
+    "Ngaoundéré",
+    "Ebolowa",
+    "Kribi",
+    "Limbe"
+  ];
     
-    // New state for controlling the initial choice
-    const [showChoice, setShowChoice] = useState(true);
-    const [importPackageId, setImportPackageId] = useState('');
+    
 
     const [categoryVal, setCategoryVal] = useState('');
     const [apiResults, setApiResults] = useState([]);
@@ -474,14 +490,31 @@ const SendColis = () => {
             alert('Veuillez saisir un ID de livraison valide');
             return;
         }
-                try {
-          const response = await fetch(`http://localhost:8080/changePacket/${importPackageId}/${deliveryId}`, {
+        
+        if (!importType) {
+            alert('Veuillez sélectionner le type d\'import (interne ou externe)');
+            return;
+        }
+
+        try {
+          // Use different API endpoints or parameters based on import type
+          let apiUrl = `http://localhost:8080/changePacket/${importPackageId}/${deliveryId}`;
+          
+          // You can modify the URL or add parameters based on import type
+          if (importType === 'external') {
+            // For external imports, you might use a different endpoint
+            apiUrl = `http://localhost:8080/changePacketExternal/${importPackageId}/${deliveryId}`;
+          }
+
+          const response = await fetch(apiUrl, {
             method: 'POST',
             credentials: 'include',
             headers: { 
               'Authorization': `Bearer ${bearerToken}`,
               'Content-Type': 'application/json'
-            }
+            },
+            // You can add body data to specify the import type
+            body: JSON.stringify({ importType: importType })
           });
 
           if (!response.ok) {
@@ -492,8 +525,12 @@ const SendColis = () => {
             throw new Error(`Colis ${importPackageId}: ${errorText || `HTTP ${response.status}`}`);
           }
 
-          alert("Transfert réussi!");
-        window.location.href = '/delivery';
+          const message = importType === 'internal' ? 
+            'Transfert interne réussi!' : 
+            'Import externe réussi!';
+          
+          alert(message);
+          window.location.href = '/delivery';
         } catch (err) {          
           // If it's an auth error, stop the process
           if (err.message.includes('Session expirée') || err.message.includes('Token')) {
@@ -507,6 +544,7 @@ const SendColis = () => {
     const handleBackToChoice = () => {
         setShowChoice(true);
         setImportPackageId('');
+        setImportType('');
     };
 
     const handleChangeDest = (event) => {
@@ -723,29 +761,135 @@ const SendColis = () => {
                             </div>
                             
                             <div className="mb-3">
-                                <h6>Ou importer un colis existant :</h6>
-                                <div className="input-group mb-3">
+                                <h6 className="mb-3">Ou importer un colis existant :</h6>
+                                
+                                {/* Import Type Selection */}
+                                <div className="mb-3">
+                                    <div className="row">
+                                        <div className="col-6">
+                                            <div className="form-check">
+                                                <input 
+                                                    className="form-check-input" 
+                                                    type="radio" 
+                                                    name="importType" 
+                                                    id="internal"
+                                                    value="internal"
+                                                    checked={importType === 'internal'}
+                                                    onChange={(e) => setImportType(e.target.value)}
+                                                />
+                                                <label className="form-check-label" htmlFor="internal">
+                                                    <Button 
+                                                        variant={importType === 'internal' ? "contained" : "outlined"}
+                                                        color="primary"
+                                                        size="small"
+                                                        className="w-100"
+                                                        onClick={() => setImportType('internal')}
+                                                    >
+                                                        Colis Interne
+                                                    </Button>
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <div className="col-6">
+                                            <div className="form-check">
+                                                <input 
+                                                    className="form-check-input" 
+                                                    type="radio" 
+                                                    name="importType" 
+                                                    id="external"
+                                                    value="external"
+                                                    checked={importType === 'external'}
+                                                    onChange={(e) => setImportType(e.target.value)}
+                                                    style={{ display: 'none' }}
+                                                />
+                                                <label className="form-check-label" htmlFor="external">
+                                                    <Button 
+                                                        variant={importType === 'external' ? "contained" : "outlined"}
+                                                        color="secondary"
+                                                        size="small"
+                                                        className="w-100"
+                                                        onClick={() => setImportType('external')}
+                                                    >
+                                                        Colis Externe
+                                                    </Button>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Package ID Input */}
+                                <div className="mb-3">
                                     <input 
                                         type="text" 
                                         className="form-control" 
-                                        placeholder="ID de la livraison"
+                                        placeholder={`ID du colis ${importType === 'internal' ? 'interne' : importType === 'external' ? 'externe' : ''}`}
                                         value={importPackageId}
                                         onChange={(e) => setImportPackageId(e.target.value)}
                                         onKeyPress={(e) => {
-                                            if (e.key === 'Enter') {
+                                            if (e.key === 'Enter' && importType !== 'external') {
                                                 handleImportPackage();
                                             }
                                         }}
+                                        disabled={!importType}
                                     />
+                                </div>
+
+                                {/* External Destination Dropdown - Only shown for external packages */}
+                                {importType === 'external' && (
+                                    <div className="mb-3">
+                                        <label htmlFor="externalDestination" className="form-label">
+                                            <small>Destination du colis externe :</small>
+                                        </label>
+                                        <Select
+                                            value={externalDestination}
+                                            onChange={(e) => setExternalDestination(e.target.value)}
+                                            displayEmpty
+                                            inputProps={{ 'aria-label': 'Destination' }}
+                                            className='w-100'
+                                            size="small"
+                                        >
+                                            <MenuItem value="" disabled>
+                                                Sélectionner une ville
+                                            </MenuItem>
+                                            {cameroonCities.map((city, index) => (
+                                                <MenuItem key={index} value={city}>
+                                                    {city}
+                                                </MenuItem>
+                                            ))}
+                                        </Select>
+                                    </div>
+                                )}
+
+                                {/* Validation Button */}
+                                <div className="mb-3">
                                     <Button 
-                                        variant="outlined" 
-                                        color="secondary"
+                                        variant="contained" 
+                                        color={importType === 'internal' ? "primary" : "secondary"}
+                                        size="medium"
+                                        className="w-100"
                                         onClick={handleImportPackage}
-                                        disabled={!importPackageId.trim()}
+                                        disabled={
+                                            !importPackageId.trim() || 
+                                            !importType || 
+                                            (importType === 'external' && !externalDestination)
+                                        }
                                     >
-                                        Valider
+                                        Valider l'import {importType === 'internal' ? 'interne' : importType === 'external' ? 'externe' : ''}
+                                        {importType === 'external' && externalDestination && ` vers ${externalDestination}`}
                                     </Button>
                                 </div>
+
+                                {/* Help text */}
+                                {importType && (
+                                    <div className="alert alert-info mt-3" style={{ fontSize: '0.9rem' }}>
+                                        {importType === 'internal' ? (
+                                            <span>🔄 Import interne : Transfert d'un colis depuis une autre livraison de votre organisation</span>
+                                        ) : (
+                                            <span>🌐 Import externe : Import d'un colis depuis une source externe vers {externalDestination || 'une destination à sélectionner'}</span>
+                                        )}
+                                    </div>
+                                )}
                             </div>
                         </div>
                     </div>

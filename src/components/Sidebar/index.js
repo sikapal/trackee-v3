@@ -134,6 +134,16 @@ const Sidebar = () => {
 
           </li>
 
+            <li>
+            <Link to="history-transit">
+              <Button className={`w-100 ${activeTab === 9 ? 'active' : ''}`} onClick={() => isOpenSubmenu(9)}><span className='icon'><Report/></span>
+                Historique Transit
+                <span className='arrow'><FaAngleRight /></span>
+              </Button>
+            </Link>
+
+          </li>
+
         </ul>
 
         <br />

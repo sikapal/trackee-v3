@@ -524,9 +524,9 @@ const Delivery = () => {
                             <div className="form-group">
                                 <label htmlFor="matricule">Matricule du Bus</label>
                                 <select className="form-control" id="matricule" value={formData.busId}  onChange={(e) => setFormData({...formData, busId: e.target.value})} required>
-        <option value="" disabled>
+          <option value="" disabled>
           {loading ? 'Chargement des bus...' : 'Choisissez le matricule du bus'}
-        </option>
+          </option>
         {buses.map((matricule, index) => (
           <option key={index} value={matricule}>
             {matricule}

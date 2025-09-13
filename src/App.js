@@ -15,15 +15,18 @@ import Agencies from './pages/Agence/index';
 import Employees from './pages/Employee/index';
 import NewAgency from './pages/Agence/newAgency.js';
 import EditAgency from './pages/Agence/editAgency.js';
-import Reception from './pages/Reception'
+import Reception from './pages/Reception';
+import Rebut from './pages/Rebut/index.js';
 import Buses from './pages/Bus/index';
 import NewBus from './pages/Bus/newBus.js';
 import EditBus from './pages/Bus/editBus.js';
 import Header from './components/Header';
 import Sidebar from './components/Sidebar';
 import Notifications from './pages/Notifications';
+import HistoriqueTransit from './pages/HistoriqueTransit/Index.js';
 import { createContext,  useEffect,  useState } from 'react';
 import { NotificationProvider } from './NotificationContext'; 
+import Rapports from './pages/Rapports/index.js';
 
 
 
@@ -101,7 +104,10 @@ useEffect(()=>{
             <Route path="/personnel" exact={true} element={<Employees/>} />
             <Route path="/newBus" exact={true} element={<NewBus/>} />
             <Route path="/editBus" exact={true} element={<EditBus/>} />
+            <Route path="/rebuts" exact={true} element={<Rebut/>} />
             <Route path="/reception" exact={true} element={<Reception/>} />
+            <Route path="/history-transit" exact={true} element={<HistoriqueTransit/>} />
+            <Route path="/rapports" exact={true} element={<Rapports/>} />
           </Routes>
         </div>
       </div>
