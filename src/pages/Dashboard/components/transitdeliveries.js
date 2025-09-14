@@ -18,7 +18,7 @@ const Transitdeliveries = (props) => {
             }
             <div className="innerDashbox">
                 <div className="col1">
-                    <h4 className="text-white">Livraisons en transit</h4>
+                    <h4 className="text-white">Rébuts</h4>
                     <span className="text-white">03</span>
                 </div>
 

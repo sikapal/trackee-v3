@@ -1,5 +1,4 @@
-/*
-import React, { useState, useEffect} from 'react'
+import React, { useState, useEffect } from 'react'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import Breadcrumbs from '@mui/material/Breadcrumbs'
 import HomeIcon from '@mui/icons-material/Home'
@@ -22,458 +21,29 @@ const StyledBreadcrumb = styled(Chip)(({ theme }) => {
 
 
 const SendColis = () => {
-    
-      const { deliveryId } = useParams();
 
-    const [categoryVal, setCategoryVal] = useState('');
-      const [apiResults, setApiResults] = useState([]);
-        const bearerToken = "eyJhbGciOiJIUzUxMiJ9.eyJhZ2VuY2UiOiJZYW91bmRlIiwibWF0cmljdWxlIjoiRkktMDAxIiwic3ViIjoiRkktMDAxIiwiaWF0IjoxNzU2MTQ1NTQ4LCJleHAiOjE3NTYxNjM1NDh9.IrU6apv2gkHriJHzJSPqi0cIsRVtzjZqhy3TS7WTQPGscHxpEn8RXTR1Pa3yFihPh_k3-ou_kYIkBINj7dw3CA";
-
-const handleChangeDest = (event) => {
-    setFormData(prev => ({
-        ...prev,
-        destination: event.target.value // Update formData.destination
-    }));
-};
-
-const handleChangeNature = (event) => {
-    setFormData(prev => ({
-        ...prev,
-        nature: event.target.value // Update formData.destination
-    }));
-};
-
-const handleChangeExpNum = (event) => {
-    setFormData(prev => ({
-        ...prev,
-        exp_number: event.target.value // Update formData.destination
-    }));
-};
-
-const handleChangeDestNum1 = (event) => {
-    setFormData(prev => ({
-        ...prev,
-        dest_number1: event.target.value // Update formData.destination
-    }));
-};
-
-const handleChangeDestNum2 = (event) => {
-    setFormData(prev => ({
-        ...prev,
-        dest_number2: event.target.value // Update formData.destination
-    }));
-};
-
-const handleChangeDescription = (event) => {
-    setFormData(prev => ({
-        ...prev,
-        description: event.target.value // Update formData.destination
-    }));
-};
-
-
-    const [formData, setFormData] = useState({
-    exp_number: '',
-    dest_number1: '',
-    dest_number2: '',
-    description: '',
-    nature: '',
-    type: '',
-    destination: ''
-  });
-
-  const [agencies, setAgencies] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
-
-
-
-    // Make API call with form parameters
-const handleSubmit = async () => {
-  setLoading(true);
-  setError(null);
-
-  try {
-    // Get the delivery ID (assuming it's available in your component)
-    // This could come from useParams() if passed via route, or from props/state    
-    // Prepare the package data based on your Package model
-    const packageData = {
-      exp_number: formData.exp_number,
-      dest_number1: formData.dest_number1,
-      dest_number2: formData.dest_number2,
-      description: formData.description,
-      nature: formData.nature,
-      type: formData.type,
-      destination: formData.destination,
-      // Note: numSerie, status, activeDelivery, and deliveriesPassedBy 
-      // will be set by the backend, so we don't include them
-    };
-
-    const apiUrl = `http://localhost:8080/package/${deliveryId}`;
-    console.log('API URL:', apiUrl);
-    console.log('Package Data:', packageData);
-
-    const response = await fetch(apiUrl, {
-      method: 'POST', // Changed from GET to POST
-      headers: {
-        'Authorization': `Bearer ${bearerToken}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(packageData), // Added request body
-    });
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      throw new Error(`HTTP error! status: ${response.status}, message: ${errorText}`);
-    }
-
-    // Handle different response types
-    const contentType = response.headers.get('content-type');
-    let data;
-    
-    if (contentType && contentType.includes('application/json')) {
-      data = await response.json();
-    } else {
-      data = await response.text(); // For "Package added successfully" message
-    }
-
-    setApiResults(data);
-    console.log('API Results:', data);
-    
-    // Optional: Show success message
-    alert('Colis ajouté avec succès!');
-    
-    // Optional: Reset form or redirect
-    // resetForm();
-    // navigate('/deliveries');
-    
-  } catch (err) {
-    setError(err.message);
-    console.error('API Error:', err);
-    
-    // Show user-friendly error message
-    if (err.message.includes('404')) {
-      alert('Livraison non trouvée');
-    } else if (err.message.includes('500')) {
-      alert('Erreur serveur lors de l\'ajout du colis');
-    } else {
-      alert('Erreur lors de l\'ajout du colis: ' + err.message);
-    }
-  } finally {
-    setLoading(false);
-    window.location.href = '/delivery';
-  }
-};
-
-  useEffect(() => {
-    const fetchAgencies = async () => {
-      if (!bearerToken) {
-        setError('Bearer token is required');
-        return;
-      }
-
-      setLoading(true);
-      setError(null);
-      
-      try {
-        const response = await fetch('http://localhost:8080/agencies', {
-          method: 'GET',
-          headers: {
-            'Authorization': `Bearer ${bearerToken}`,
-            'Content-Type': 'application/json',
-          },
-        });
-
-        if (!response.ok) {
-          throw new Error(`HTTP error! status: ${response.status}`);
-        }
-
-        const data = await response.json();
-        
-        // Extract city names (ville) from the API response
-        let cityNames = [];
-        
-        if (Array.isArray(data)) {
-          // Extract ville from each object
-          cityNames = data.map(item => item.ville).filter(ville => ville);
-        } else if (data.agencies && Array.isArray(data.agencies)) {
-          cityNames = data.agencies.map(item => item.ville).filter(ville => ville);
-        } else if (data.data && Array.isArray(data.data)) {
-          cityNames = data.data.map(item => item.ville).filter(ville => ville);
-        } else {
-          throw new Error('Invalid API response format');
-        }
-        
-        setAgencies(cityNames);
-      } catch (err) {
-        setError(err.message);
-        console.error('Error fetching agencies:', err);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchAgencies();
-  }, [bearerToken]);
-
-    return (
-        <>
-            <div className='right-content w-100'>
-                <div className='card shadow border-0 w-100 d-flex flex-row p-4'>
-                    <h5 className='mb-0'>Envoi de colis</h5>
-                    <Breadcrumbs aria-label='breadcrumb' className='breadcrumbs'>
-                        <StyledBreadcrumb
-                            className='styledbreadcrumbs'
-                            component="a"
-                            href="/"
-                            label="Dashboard"
-                            icon={<HomeIcon fontSize="small" />}
-                        />
-
-
-                        <StyledBreadcrumb
-                            className='styledbreadcrumbs'
-                            label="Form"
-                            href="#"
-                            deleteIcon={<ExpandMoreIcon />}
-                        />
-                    </Breadcrumbs>
-                </div>
-                <form>
-
-                    <div className='row'>
-                        <div className='col-sm-12 col-md-7'>
-                            <div className='card p-4'>
-                                <div className='headpage'>
-                                    <h5>Veuillez renseigner les champs ci-dessous</h5>
-
-                                    <Button className='red btn-lg btn-round'>Annuler</Button>
-
-                                </div>
-                                <div className='row'>
-                                    <div className='col'>
-                                        <div className='form-group'>
-                                            <h6>DESTINATION</h6>
-                                            <select
-                                                value={formData.destination}
-                                                onChange={handleChangeDest}
-                                                displayEmpty
-                                                inputProps={{ 'aria-label': 'Without label' }}
-                                                className='w-100'
-                                            >
-                               <option value="" disabled>
-                        {loading ? 'Loading agencies...' : 'Select Agency'}
-                     </option>
-                     {agencies.map((agencyName, index) => (
-                        <option key={index} value={agencyName}>
-                        {agencyName}
-                         </option>
-                     ))}
-                        </select>
-                                        </div>
-                                    </div>
-
-                                    <div className='col'>
-                                        <div className='form-group'>
-                                            <h6>NATURE</h6>
-                                            <Select
-                                                value={formData.nature}
-                                                onChange={handleChangeNature}
-                                                displayEmpty
-                                                inputProps={{ 'aria-label': 'Without label' }}
-                                                className='w-100'
-                                            >
-                                                <MenuItem value="">
-
-                                                </MenuItem>
-                                                <MenuItem value="COURRIER">COURRIER</MenuItem>
-                                                <MenuItem value="COLIS">COLIS</MenuItem>
-                                                <MenuItem value="DEPECHE">DEPECHE</MenuItem>
-
-                                            </Select>
-                                        </div>
-                                    </div>
-
-                                </div>
-                                <div className='form-group'>
-                                    <h6>DESCRIPTION</h6>
-                                    <input type='text' value = {formData.description}  onChange={handleChangeDescription}/>
-                                </div>
-                                <div className='form-group'>
-                                    <h6>PRIX</h6>
-                                    <input type='number'/>
-                                </div>
-                                <div className='form-group'>
-                                    <h6>POIDS(kg)</h6>
-                                    <input type='number'/>
-                                </div>
-                                <div className='form-group'>
-                                    <h6>NOM DE L'EXPEDITEUR</h6>
-                                    <input type='text'/>
-                                </div>
-                                <div className='form-group'>
-                                    <h6>NUMERO DE L'EXPEDITEUR</h6>
-                                    <input type='number' value = {formData.exp_number} onChange={handleChangeExpNum}/>
-                                </div>
-                                <div className='form-group'>
-                                    <h6>NOM DU DESTINATAIRE</h6>
-                                    <input type='text' />
-                                </div>
-                                <div className='form-group'>
-                                    <h6>NUMERO DU DESTINATAIRE</h6>
-                                    <input type='number' value = {formData.dest_number1}  onChange={handleChangeDestNum1}/>
-                                </div>
-                                <div className='form-group'>
-                                    <h6>NUMERO DU DESTINATAIRE SECONDAIRE</h6>
-                                    <input type='number' value = {formData.dest_number2} onChange={handleChangeDestNum2}/>
-                                </div>
-
-                                <button type="submit" class=" btn btn-success" onClick = {handleSubmit}>Enregistrer</button>
-                            </div>
-                        </div>
-
-                        <div className='col-sm-12 col-md-5'>
-
-                            <div class="card">
-                                <div class="card-body">
-                                    <div class="text-center ">
-                                        <div class="logo align-items-center">
-                                            <img src={Logo} alt="" />
-                                            <span class="d-none d-lg-block ">TRACKEE</span>
-                                        </div>
-
-                                    </div>
-
-                                    <h5 class="card-title text-center">Facture de Livraison</h5>
-                                    <table class="table table-bordered justify-content-center" >
-                                        <thead>
-                                            <tr>
-                                                <th scope="col">#</th>
-                                                <th scope="col">Données</th>
-
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-
-                                            <tr>
-                                                <th scope="row">ID Colis</th>
-                                                <td >AAAA</td>
-
-                                            </tr>
-
-                                            <tr>
-                                                <th scope="row">Nature du colis </th>
-                                                <td >10/8/2023</td>
-
-                                            </tr>
-                                            <tr>
-                                                <th scope="row">Destination</th>
-                                                <td >AG_DLA_MBOPPI</td>
-
-                                            </tr>
-                                            <tr>
-                                                <th scope="row">FRAIS</th>
-                                                <td >2000 XAF</td>
-
-                                            </tr>
-                                            <tr>
-                                                <th scope="row">Nom Expéditeur</th>
-                                                <td>Tamo</td>
-
-                                            </tr>
-                                            <tr>
-                                                <th scope="row">Télephone Expéditeur</th>
-                                                <td>19558880</td>
-
-                                            </tr>
-                                            <tr>
-                                                <th scope="row">Nom Destinataire</th>
-                                                <td>Patrick</td>
-
-                                            </tr>
-                                            <tr>
-                                                <th scope="row">téléphone Destinataire</th>
-                                                <td>10:31</td>
-
-                                            </tr>
-                                            <tr>
-                                                <th scope="row">Date de l'expédition</th>
-                                                <td >11/8/2024</td>
-
-                                            </tr>
-                                          
-                                            <tr>
-                                                <th scope="row">téléphone Destinataire</th>
-                                                <td>10:31</td>
-
-                                            </tr>
-
-                                        </tbody>
-
-                                         qr code ici
-                                    </table>
-
-                                    <button type="submit" class=" btn btn-primary w-100">Imprimer Facture</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </form>
-
-            </div>
-        </>
-    )
-}
-
-
-export default SendColis
-*/
-import React, { useState, useEffect} from 'react'
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
-import Breadcrumbs from '@mui/material/Breadcrumbs'
-import HomeIcon from '@mui/icons-material/Home'
-import styled from 'styled-components'
-import { Chip } from '@mui/material'
-import MenuItem from "@mui/material/MenuItem";
-import Select from "@mui/material/Select";
-import { useParams } from 'react-router-dom';
-
-import Button from '@mui/material/Button';
-import Logo from '../../assets/images/logo-64.png'
-
-
-const StyledBreadcrumb = styled(Chip)(({ theme }) => {
-    return {
-        height: '20px',
-        color: 'text-primary'
-    }
-});
-
-
-const SendColis = () => {
-    
     const { deliveryId } = useParams();
 
-  const [showChoice, setShowChoice] = useState(true);
-  const [importPackageId, setImportPackageId] = useState('');
-  const [importType, setImportType] = useState('');
-  
-  // ✅ Ajout pour corriger les erreurs
-  const [externalDestination, setExternalDestination] = useState('');
-  const cameroonCities = [
-    "Douala",
-    "Yaoundé",
-    "Bafoussam",
-    "Garoua",
-    "Maroua",
-    "Bertoua",
-    "Ngaoundéré",
-    "Ebolowa",
-    "Kribi",
-    "Limbe"
-  ];
-    
-    
+    const [showChoice, setShowChoice] = useState(true);
+    const [importPackageId, setImportPackageId] = useState('');
+    const [importType, setImportType] = useState('');
+
+    // ✅ Ajout pour corriger les erreurs
+    const [externalDestination, setExternalDestination] = useState('');
+    const cameroonCities = [
+        "Douala",
+        "Yaoundé",
+        "Bafoussam",
+        "Garoua",
+        "Maroua",
+        "Bertoua",
+        "Ngaoundéré",
+        "Ebolowa",
+        "Kribi",
+        "Limbe"
+    ];
+
+
 
     const [categoryVal, setCategoryVal] = useState('');
     const [apiResults, setApiResults] = useState([]);
@@ -490,53 +60,53 @@ const SendColis = () => {
             alert('Veuillez saisir un ID de livraison valide');
             return;
         }
-        
+
         if (!importType) {
             alert('Veuillez sélectionner le type d\'import (interne ou externe)');
             return;
         }
 
         try {
-          // Use different API endpoints or parameters based on import type
-          let apiUrl = `http://localhost:8080/changePacket/${importPackageId}/${deliveryId}`;
-          
-          // You can modify the URL or add parameters based on import type
-          if (importType === 'external') {
-            // For external imports, you might use a different endpoint
-            apiUrl = `http://localhost:8080/changePacketExternal/${importPackageId}/${deliveryId}`;
-          }
+            // Use different API endpoints or parameters based on import type
+            let apiUrl = `http://localhost:8080/changePacket/${importPackageId}/${deliveryId}`;
 
-          const response = await fetch(apiUrl, {
-            method: 'POST',
-            credentials: 'include',
-            headers: { 
-              'Authorization': `Bearer ${bearerToken}`,
-              'Content-Type': 'application/json'
-            },
-            // You can add body data to specify the import type
-            body: JSON.stringify({ importType: importType })
-          });
-
-          if (!response.ok) {
-            if (response.status === 401) {
-              throw new Error('Session expirée. Veuillez vous reconnecter.');
+            // You can modify the URL or add parameters based on import type
+            if (importType === 'external') {
+                // For external imports, you might use a different endpoint
+                apiUrl = `http://localhost:8080/changePacketExternal/${importPackageId}/${deliveryId}`;
             }
-            const errorText = await response.text();
-            throw new Error(`Colis ${importPackageId}: ${errorText || `HTTP ${response.status}`}`);
-          }
 
-          const message = importType === 'internal' ? 
-            'Transfert interne réussi!' : 
-            'Import externe réussi!';
-          
-          alert(message);
-          window.location.href = '/delivery';
-        } catch (err) {          
-          // If it's an auth error, stop the process
-          if (err.message.includes('Session expirée') || err.message.includes('Token')) {
-            alert(err.message);
-            return;
-          }
+            const response = await fetch(apiUrl, {
+                method: 'POST',
+                credentials: 'include',
+                headers: {
+                    'Authorization': `Bearer ${bearerToken}`,
+                    'Content-Type': 'application/json'
+                },
+                // You can add body data to specify the import type
+                body: JSON.stringify({ importType: importType })
+            });
+
+            if (!response.ok) {
+                if (response.status === 401) {
+                    throw new Error('Session expirée. Veuillez vous reconnecter.');
+                }
+                const errorText = await response.text();
+                throw new Error(`Colis ${importPackageId}: ${errorText || `HTTP ${response.status}`}`);
+            }
+
+            const message = importType === 'internal' ?
+                'Transfert interne réussi!' :
+                'Import externe réussi!';
+
+            alert(message);
+            window.location.href = '/delivery';
+        } catch (err) {
+            // If it's an auth error, stop the process
+            if (err.message.includes('Session expirée') || err.message.includes('Token')) {
+                alert(err.message);
+                return;
+            }
         }
     };
 
@@ -589,8 +159,42 @@ const SendColis = () => {
         }));
     };
 
+    const handleChangePrix = (event) => {
+        setFormData(prev => ({
+            ...prev,
+            prix: event.target.value
+        }));
+    };
+
+    const handleChangePoids = (event) => {
+        setFormData(prev => ({
+            ...prev,
+            poids: event.target.value
+        }));
+    };
+
+    const handleChangeExpName= (event) => { 
+        setFormData(prev => ({
+            ...prev,
+            exp_name: event.target.value
+        }));
+    };
+    const handleChangeDestName= (event) => {    
+        setFormData(prev => ({
+            ...prev,
+            dest_name: event.target.value
+        }));
+    };
+
+
+
+
     const [formData, setFormData] = useState({
         exp_number: '',
+        exp_name:'',
+        dest_name:'',
+        prix: '',
+        poids: '',
         dest_number1: '',
         dest_number2: '',
         description: '',
@@ -611,11 +215,14 @@ const SendColis = () => {
         try {
             const packageData = {
                 exp_number: formData.exp_number,
+                exp_name:formData.exp_name,
+                dest_name:formData.dest_name,
                 dest_number1: formData.dest_number1,
                 dest_number2: formData.dest_number2,
                 description: formData.description,
                 nature: formData.nature,
-                type: formData.type,
+                prix: formData.prix,
+                poids: formData.poids,
                 destination: formData.destination,
             };
 
@@ -639,7 +246,7 @@ const SendColis = () => {
 
             const contentType = response.headers.get('content-type');
             let data;
-            
+
             if (contentType && contentType.includes('application/json')) {
                 data = await response.json();
             } else {
@@ -648,13 +255,13 @@ const SendColis = () => {
 
             setApiResults(data);
             console.log('API Results:', data);
-            
+
             alert('Colis ajouté avec succès!');
-            
+
         } catch (err) {
             setError(err.message);
             console.error('API Error:', err);
-            
+
             if (err.message.includes('404')) {
                 alert('Livraison non trouvée');
             } else if (err.message.includes('500')) {
@@ -677,7 +284,7 @@ const SendColis = () => {
 
             setLoading(true);
             setError(null);
-            
+
             try {
                 const response = await fetch('http://localhost:8080/agencies', {
                     method: 'GET',
@@ -692,9 +299,9 @@ const SendColis = () => {
                 }
 
                 const data = await response.json();
-                
+
                 let cityNames = [];
-                
+
                 if (Array.isArray(data)) {
                     cityNames = data.map(item => item.ville).filter(ville => ville);
                 } else if (data.agencies && Array.isArray(data.agencies)) {
@@ -704,7 +311,7 @@ const SendColis = () => {
                 } else {
                     throw new Error('Invalid API response format');
                 }
-                
+
                 setAgencies(cityNames);
             } catch (err) {
                 setError(err.message);
@@ -735,50 +342,50 @@ const SendColis = () => {
                     />
                     <StyledBreadcrumb
                         className='styledbreadcrumbs'
-                        label="Form"
+                        label="Envoi de colis"
                         href="#"
                         deleteIcon={<ExpandMoreIcon />}
                     />
                 </Breadcrumbs>
             </div>
-            
+
             <div className="row justify-content-center">
                 <div className="col-md-6">
                     <div className="card p-4">
                         <div className="card-body text-center">
                             <h4 className="card-title mb-4">Que souhaitez-vous faire ?</h4>
-                            
+
                             <div className="mb-4">
-                                <Button 
-                                    variant="contained" 
-                                    color="primary" 
+                                <Button
+                                    variant="contained"
+                                    color="primary"
                                     size="large"
                                     className="w-100 mb-3"
                                     onClick={handleCreateNew}
                                 >
-                                    Créer une nouvelle livraison
+                                    Créer un nouveau colis
                                 </Button>
                             </div>
-                            
+
                             <div className="mb-3">
                                 <h6 className="mb-3">Ou importer un colis existant :</h6>
-                                
+
                                 {/* Import Type Selection */}
                                 <div className="mb-3">
                                     <div className="row">
                                         <div className="col-6">
                                             <div className="form-check">
-                                                <input 
-                                                    className="form-check-input" 
-                                                    type="radio" 
-                                                    name="importType" 
+                                                <input
+                                                    className="form-check-input"
+                                                    type="radio"
+                                                    name="importType"
                                                     id="internal"
                                                     value="internal"
                                                     checked={importType === 'internal'}
                                                     onChange={(e) => setImportType(e.target.value)}
                                                 />
                                                 <label className="form-check-label" htmlFor="internal">
-                                                    <Button 
+                                                    <Button
                                                         variant={importType === 'internal' ? "contained" : "outlined"}
                                                         color="primary"
                                                         size="small"
@@ -792,10 +399,10 @@ const SendColis = () => {
                                         </div>
                                         <div className="col-6">
                                             <div className="form-check">
-                                                <input 
-                                                    className="form-check-input" 
-                                                    type="radio" 
-                                                    name="importType" 
+                                                <input
+                                                    className="form-check-input"
+                                                    type="radio"
+                                                    name="importType"
                                                     id="external"
                                                     value="external"
                                                     checked={importType === 'external'}
@@ -803,11 +410,11 @@ const SendColis = () => {
                                                     style={{ display: 'none' }}
                                                 />
                                                 <label className="form-check-label" htmlFor="external">
-                                                    <Button 
+                                                    <Button
                                                         variant={importType === 'external' ? "contained" : "outlined"}
-                                                        color="secondary"
+                                                        color="success"
                                                         size="small"
-                                                        className="w-100"
+                                                        className="w-100 "
                                                         onClick={() => setImportType('external')}
                                                     >
                                                         Colis Externe
@@ -820,9 +427,9 @@ const SendColis = () => {
 
                                 {/* Package ID Input */}
                                 <div className="mb-3">
-                                    <input 
-                                        type="text" 
-                                        className="form-control" 
+                                    <input
+                                        type="text"
+                                        className="form-control"
                                         placeholder={`ID du colis ${importType === 'internal' ? 'interne' : importType === 'external' ? 'externe' : ''}`}
                                         value={importPackageId}
                                         onChange={(e) => setImportPackageId(e.target.value)}
@@ -863,15 +470,15 @@ const SendColis = () => {
 
                                 {/* Validation Button */}
                                 <div className="mb-3">
-                                    <Button 
-                                        variant="contained" 
+                                    <Button
+                                        variant="contained"
                                         color={importType === 'internal' ? "primary" : "secondary"}
                                         size="medium"
                                         className="w-100"
                                         onClick={handleImportPackage}
                                         disabled={
-                                            !importPackageId.trim() || 
-                                            !importType || 
+                                            !importPackageId.trim() ||
+                                            !importType ||
                                             (importType === 'external' && !externalDestination)
                                         }
                                     >
@@ -919,7 +526,7 @@ const SendColis = () => {
                         />
                         <StyledBreadcrumb
                             className='styledbreadcrumbs'
-                            label="Form"
+                            label="Envoi de colis"
                             href="#"
                             deleteIcon={<ExpandMoreIcon />}
                         />
@@ -931,34 +538,34 @@ const SendColis = () => {
                             <div className='card p-4'>
                                 <div className='headpage'>
                                     <h5>Veuillez renseigner les champs ci-dessous</h5>
-                                    <Button 
-                                        className='red btn-lg btn-round me-2'
+                                    <Button
+                                        className='btn-yellow btn-lg btn-round me-2'
                                         onClick={handleBackToChoice}
                                     >
                                         Retour
                                     </Button>
-                                    <Button className='red btn-lg btn-round'>Annuler</Button>
+                                    {/* <Button className='btn-error btn-lg btn-round'>Annuler</Button> */}
                                 </div>
                                 <div className='row'>
                                     <div className='col'>
                                         <div className='form-group'>
                                             <h6>DESTINATION</h6>
-                                            <select
+                                            <Select
                                                 value={formData.destination}
                                                 onChange={handleChangeDest}
                                                 displayEmpty
                                                 inputProps={{ 'aria-label': 'Without label' }}
                                                 className='w-100'
                                             >
-                                                <option value="" disabled>
-                                                    {loading ? 'Loading agencies...' : 'Select Agency'}
-                                                </option>
+                                                <MenuItem value="" disabled>
+                                                    {loading ? 'Chargement des agences...' : 'Choisir une agence'}
+                                                </MenuItem>
                                                 {agencies.map((agencyName, index) => (
-                                                    <option key={index} value={agencyName}>
+                                                    <MenuItem key={index} value={agencyName}>
                                                         {agencyName}
-                                                    </option>
+                                                    </MenuItem>
                                                 ))}
-                                            </select>
+                                            </Select>
                                         </div>
                                     </div>
 
@@ -981,38 +588,38 @@ const SendColis = () => {
                                         </div>
                                     </div>
                                 </div>
-                                
+
                                 <div className='form-group'>
                                     <h6>DESCRIPTION</h6>
-                                    <input type='text' value={formData.description} onChange={handleChangeDescription}/>
+                                    <input type='text' value={formData.description} onChange={handleChangeDescription} />
                                 </div>
                                 <div className='form-group'>
                                     <h6>PRIX</h6>
-                                    <input type='number'/>
+                                    <input type='number' value={formData.prix} onChange={handleChangePrix} />
                                 </div>
                                 <div className='form-group'>
                                     <h6>POIDS(kg)</h6>
-                                    <input type='number'/>
+                                    <input type='number' value={formData.poids} onChange={handleChangePoids}/>
                                 </div>
                                 <div className='form-group'>
-                                    <h6>NOM DE L'EXPEDITEUR</h6>
-                                    <input type='text'/>
+                                    <h6>EXPEDITEUR</h6>
+                                    <input type='text' value={formData.exp_name} onChange={handleChangeExpName} />
                                 </div>
                                 <div className='form-group'>
-                                    <h6>NUMERO DE L'EXPEDITEUR</h6>
-                                    <input type='number' value={formData.exp_number} onChange={handleChangeExpNum}/>
+                                    <h6>TELEPHONE EXPEDITEUR</h6>
+                                    <input type='number' value={formData.exp_number} onChange={handleChangeExpNum} />
                                 </div>
                                 <div className='form-group'>
-                                    <h6>NOM DU DESTINATAIRE</h6>
-                                    <input type='text' />
+                                    <h6>DESTINATAIRE</h6>
+                                    <input type='text'  value={formData.dest_name} onChange={handleChangeDestName}/>
                                 </div>
                                 <div className='form-group'>
-                                    <h6>NUMERO DU DESTINATAIRE</h6>
-                                    <input type='number' value={formData.dest_number1} onChange={handleChangeDestNum1}/>
+                                    <h6>TELEPHONE DESTINATAIRE</h6>
+                                    <input type='number' value={formData.dest_number1} onChange={handleChangeDestNum1} />
                                 </div>
                                 <div className='form-group'>
-                                    <h6>NUMERO DU DESTINATAIRE SECONDAIRE</h6>
-                                    <input type='number' value={formData.dest_number2} onChange={handleChangeDestNum2}/>
+                                    <h6>TELEPHONE DESTINATAIRE SECONDAIRE</h6>
+                                    <input type='number' value={formData.dest_number2} onChange={handleChangeDestNum2} />
                                 </div>
 
                                 <button type="submit" className="btn btn-success" onClick={handleSubmit}>
@@ -1046,39 +653,48 @@ const SendColis = () => {
                                             </tr>
                                             <tr>
                                                 <th scope="row">Nature du colis</th>
-                                                <td>10/8/2023</td>
+                                                <td>{formData.nature}</td>
+                                            </tr>
+                                            <tr>
+                                                <th scope="row">Poids</th>
+                                                <td>{formData.poids}</td>
                                             </tr>
                                             <tr>
                                                 <th scope="row">Destination</th>
-                                                <td>AG_DLA_MBOPPI</td>
+                                                <td>{formData.destination}</td>
                                             </tr>
                                             <tr>
-                                                <th scope="row">FRAIS</th>
-                                                <td>2000 XAF</td>
+                                                <th scope="row">Frais</th>
+                                                <td>{formData.prix} XAF</td>
                                             </tr>
                                             <tr>
-                                                <th scope="row">Nom Expéditeur</th>
-                                                <td>Tamo</td>
+                                                <th scope="row">Expéditeur</th>
+                                                <td>{formData.exp_name}</td>
                                             </tr>
                                             <tr>
                                                 <th scope="row">Télephone Expéditeur</th>
-                                                <td>19558880</td>
+                                                <td>{formData.exp_number}</td>
                                             </tr>
                                             <tr>
-                                                <th scope="row">Nom Destinataire</th>
-                                                <td>Patrick</td>
+                                                <th scope="row">Destinataire</th>
+                                                <td>{formData.dest_name}</td>
                                             </tr>
                                             <tr>
                                                 <th scope="row">téléphone Destinataire</th>
-                                                <td>10:31</td>
+                                                <td>{formData.dest_number1}</td>
+                                            </tr>
+                                              <tr>
+                                                <th scope="row">téléphone Destinataire 2</th>
+                                                <td>{formData.dest_number2}</td> 
                                             </tr>
                                             <tr>
                                                 <th scope="row">Date de l'expédition</th>
-                                                <td>11/8/2024</td>
+                                                <td>get the date</td>
                                             </tr>
-                                            <tr>
-                                                <th scope="row">téléphone Destinataire</th>
-                                                <td>10:31</td>
+                                          
+                                             <tr>
+                                                <th scope="row">Description du colis</th>
+                                                <td>{formData.description}</td> 
                                             </tr>
                                         </tbody>
                                     </table>

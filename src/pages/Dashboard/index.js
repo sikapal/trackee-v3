@@ -63,8 +63,8 @@ const Dashboard = () => {
             <div className="right-content w-100">
                 <div className="row dashboardBoxWrapperRow">
                     <div className="col-md-12 col-sm-12">
-                        <div className="dashboardBoxWrapper d-flex">
-                            <DashboardBox color={["#1da256", "#48d483"]} icon={<IoMdCart />} />
+                        <div className="dashboardBoxWrapper d-flex ">
+                             <DashboardBox color={["#1da256", "#48d483"]} icon={<IoMdCart />} />
                             <Transitdeliveries color={["#c012e2", "#eb64fe"]} icon={<IoMdCart />} />
                             <Unremovedpack color={["#e1950e", "#f3cd29"]} icon={<IoMdCart />} />
                         </div>
@@ -72,7 +72,7 @@ const Dashboard = () => {
                 </div>
 
                 <div className="card shadow border-0 p-3 mt-4">
-                    <h3 className="hd">Tableau des Colis</h3>
+                    <h3 className="hd">Retrait des colis tableau a changer</h3>
 
                     <div className="col-sm-12 ">
                     <div className="row cardFilters mt-3">

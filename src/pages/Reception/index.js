@@ -249,31 +249,45 @@ const Reception = () => {
               <div className="card z-depth-3">
                 <div className="card-body">
                   <ul className="nav nav-pills nav-pills-primary nav-justified">
-                    <li className="nav-item d-flex">
-                      <Button
-                        onClick={() => setActiveTab('livraison')}
-                        style={{
-                          backgroundColor: activeTab === 'livraison' ? '#20948B' : 'transparent',
-                          color: activeTab === 'livraison' ? 'white' : 'black',
-                        }}
-                        className={`nav-link ${activeTab === 'livraison' ? 'active show' : ''}`}
-                      >
-                        <i className="icon-user"></i> <span className="hidden-xs">Livraisons en Cours</span>
-                      </Button>
+                   <li className="nav-item d-flex">
+  {/* Livraisons en Cours */}
+  <Button
+    onClick={() => setActiveTab('livraison')}
+    style={{
+      backgroundColor: activeTab === 'livraison' ? '#20948B' : 'transparent',
+      color: activeTab === 'livraison' ? 'white' : 'black',
+    }}
+    className={`nav-link ${activeTab === 'livraison' ? 'active show' : ''}`}
+  >
+    <i className="icon-user"></i> <span className="hidden-xs">Livraisons en Cours</span>
+  </Button>
 
-                      <Button
-                        onClick={() => setActiveTab('retrait')}
-                        style={{
-                          backgroundColor: activeTab === 'retrait' ? '#20948B' : 'transparent',
-                          color: activeTab === 'retrait' ? 'white' : 'black',
-                        }}
-                        className={`nav-link ${activeTab === 'retrait' ? 'active show' : ''}`}
-                      >
-                        <i className="icon-envelope-open"></i> <span className="hidden-xs">Retrait colis</span>
-                      </Button>
+  {/* Retrait colis */}
+  <Button
+    onClick={() => setActiveTab('retrait')}
+    style={{
+      backgroundColor: activeTab === 'retrait' ? '#20948B' : 'transparent',
+      color: activeTab === 'retrait' ? 'white' : 'black',
+    }}
+    className={`nav-link ${activeTab === 'retrait' ? 'active show' : ''}`}
+  >
+    <i className="icon-envelope-open"></i> <span className="hidden-xs">Retrait colis</span>
+  </Button>
 
-                    </li>
-                  </ul>
+  {/* Colis Externes */}
+  <Button
+    onClick={() => setActiveTab('externe')}
+    style={{
+      backgroundColor: activeTab === 'externe' ? '#20948B' : 'transparent',
+      color: activeTab === 'externe' ? 'white' : 'black',
+    }}
+    className={`nav-link ${activeTab === 'externe' ? 'active show' : ''}`}
+  >
+    <i className="icon-globe"></i> <span className="hidden-xs">Colis Externes</span>
+  </Button>
+</li>
+
+                </ul>
 
                   <div className="tab-content p-3">
                     {activeTab === 'livraison' && (
@@ -490,6 +504,122 @@ const Reception = () => {
                         </div>
                       </div>
                     )}
+                     {activeTab === 'externe' && (
+                      <div className="tab-pane active show" id="retrait">
+                        <div className="card shadow border-0 p-3 mt-4">
+                          <div className="d-flex align-items-center justify-content-between">
+                            <h3 className="hd">Colis Externes</h3>
+
+                            <div className="searchBox position-relative d-flex align-items-center">
+                              <IoSearch className="mr-2" />
+                              <input
+                                onChange={(e) => setSearchR(e.target.value)}
+                                type="text"
+                                placeholder="Rechercher ici..."
+                                className="text-black"
+                              />
+                            </div>
+                          </div>
+
+                          {/*responsive table retait des colis*/}
+                          <div className="table-responsive mt-4">
+                            <table className="table table-bordered v-align">
+                              <thead className="thead-dark">
+                                <tr>
+                                  <th>ID COLIS</th>
+                                  <th>ID LIVRAISON</th>
+                                  <th>VILLE DEPART</th>
+                                  <th>VILLE DESTINATRICE</th>
+                                  <th>EXPEDITEUR</th>
+                                  <th>DESTINATAIRE</th>
+                                  <th>TYPE DE COLIS</th>
+                                  <th>ACTIONS/STATUT</th>
+                                </tr>
+                              </thead>
+
+                              <tbody>
+                                {packages
+                                  .filter((itemR) => {
+                                    return searchR.toLowerCase() === ""
+                                      ? itemR
+                                      : itemR.numSerie.toLowerCase().includes(searchR);
+                                  })
+                                  .map((itemR) => (
+                                    <tr key={itemR.numSerie}>
+                                      <td>{itemR.numSerie}</td>
+                                      <td>{itemR.numSerie}</td>
+                                      <td>{itemR.numSerie}</td>
+                                      <td>{itemR.destination}</td>
+                                      <td>{itemR.expediteur}</td>
+                                      <td>{itemR.destinataire}</td>
+                                      <td>{itemR.nature}</td>
+                                      <td className="actionsBtn justify-content-center">
+                                        <Button
+                                          color="success"
+                                          className={`${withdrawnStates[itemR.numSerie] ? "btn-error" : "btn-green"
+                                            }`}
+                                        >
+                                          {withdrawnStates[itemR.numSerie]
+                                            ? "Indisponible"
+                                            : itemR.status}
+                                        </Button>
+                                      </td>
+                                      <td className="actionsBtn justify-content-center">
+                                        <Button
+                                          onClick={() => handleOpenModal(itemR)}
+                                          color="success"
+                                          disabled={withdrawnStates[itemR.id]} // Disable if already withdrawn
+                                          className={`${withdrawnStates[itemR.id] ? "btn-error" : "btn-green"
+                                            }`}
+                                        >
+                                          {withdrawnStates[itemR.id] ? "Déjà retiré" : "Retirer"}
+                                        </Button>
+                                      </td>
+                                    </tr>
+                                  ))}
+                              </tbody>
+                            </table>
+                            <div className="d-flex tableFooter">
+                              <p>
+                                Showing <b>5 </b> of <b>20 </b> results
+                              </p>
+                              <Pagination
+                                count={20}
+                                color="success"
+                                className="pagination"
+                                showFirstButton
+                                showLastButton
+                              />
+                            </div>
+                          </div>
+
+                          <Dialog
+                            open={openModal}
+                            onClose={handleCloseModal}
+                            aria-labelledby="withdrawal-confirmation-title"
+                            aria-describedby="withdrawal-confirmation-description"
+                          >
+                            <DialogTitle id="withdrawal-confirmation-title">
+                              {"Confirmer le Retrait du Colis"}
+                            </DialogTitle>
+                            <DialogContent>
+                              <DialogContentText id="withdrawal-confirmation-description">
+                                Êtes-vous sûr de vouloir retirer ce colis ? Cette action est irréversible.
+                              </DialogContentText>
+                            </DialogContent>
+                            <DialogActions>
+                              <Button onClick={handleCloseModal} color="error">
+                                Annuler
+                              </Button>
+                              <Button onClick={handleConfirmWithdrawn} color="success" autoFocus>
+                                Confirmer
+                              </Button>
+                            </DialogActions>
+                          </Dialog>
+                        </div>
+                      </div>
+                    )}
+                    
                   </div>
                 </div>
               </div>

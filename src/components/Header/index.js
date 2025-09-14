@@ -1,5 +1,5 @@
 
-import React, { useContext, useEffect, useState } from 'react';
+import  { useContext, useEffect, useState } from 'react';
 import { Link, useNavigate } from "react-router-dom";
 import SockJS from 'sockjs-client';
 import { Stomp } from '@stomp/stompjs';
@@ -7,18 +7,18 @@ import logo from '../../assets/images/logo-64.png';
 import user from '../../assets/images/user.jpg';
 import Button from '@mui/material/Button';
 import { MdMenuOpen, MdOutlineMailOutline } from 'react-icons/md';
-import { FaRegBell, FaBell } from 'react-icons/fa6'; // Added FaBell for notification state
+//import { FaRegBell, FaBell } from 'react-icons/fa6'; 
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
 import ListItemIcon from '@mui/material/ListItemIcon';
-import Divider from '@mui/material/Divider';
+//import Divider from '@mui/material/Divider';
 import PersonAdd from '@mui/icons-material/PersonAdd';
 import Settings from '@mui/icons-material/Settings';
 import Logout from '@mui/icons-material/Logout';
-import SearchBox from '../SearchBox';
-import Badge from '@mui/material/Badge';
+//import SearchBox from '../SearchBox';
+//import Badge from '@mui/material/Badge';
 import { MyContext } from '../../App';
-import { NotificationContext } from '../../NotificationContext'; // Import the context
+import { NotificationContext } from '../../NotificationContext'; 
 
 const Header = () => {
   const [anchorEl, setAnchorEl] = useState(null);
@@ -126,7 +126,7 @@ const Header = () => {
                 <Button className='rounded-circle mr-3' onClick={() => context.setIsToggleSidebar(!context.isToggleSidebar)}>
                   <MdMenuOpen />
                 </Button>
-                <SearchBox />
+               {/*  <SearchBox />*/}
 
               </div>
             )}
@@ -135,7 +135,7 @@ const Header = () => {
 
             {/* other header Wrapper starts */}
             <div className="col-sm-7 d-flex align-items-center justify-content-end part3">
-              <div className='header-button'>
+              {/* <div className='header-button'>
 
                 <Button className='rounded-circle mr-10'><MdOutlineMailOutline /></Button>
 
@@ -149,9 +149,9 @@ const Header = () => {
                 <Button className='rounded-circle mr-10'><MdOutlineMailOutline /></Button>
 
 
-              </div>
+              </div> */}
 
-              <div className='dropdownWrapper position relative'>
+              {/* <div className='dropdownWrapper position relative'>
 
 
                 <Menu
@@ -200,7 +200,7 @@ const Header = () => {
                     </Link>
                   </div>
                 </Menu>
-              </div>
+              </div> */}
 
 
               {

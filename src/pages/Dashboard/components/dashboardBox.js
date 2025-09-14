@@ -17,7 +17,7 @@ const DashboardBox = (props) => {
             }
             <div className="innerDashbox">
                 <div className="col1">
-                    <h4 className="text-white">Livraisons en cours</h4>
+                    <h4 className="text-white">Colis envoyés </h4>
                     <span className="text-white">18</span>
                 </div>
 
