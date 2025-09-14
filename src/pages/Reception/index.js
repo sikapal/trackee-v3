@@ -510,7 +510,7 @@ const Reception = () => {
                           <div className="d-flex align-items-center justify-content-between">
                             <h3 className="hd">Colis Externes</h3>
 
-                            <div className="searchBox position-relative d-flex align-items-center">
+                           {/*  <div className="searchBox position-relative d-flex align-items-center">
                               <IoSearch className="mr-2" />
                               <input
                                 onChange={(e) => setSearchR(e.target.value)}
@@ -518,7 +518,7 @@ const Reception = () => {
                                 placeholder="Rechercher ici..."
                                 className="text-black"
                               />
-                            </div>
+                            </div> */}
                           </div>
 
                           {/*responsive table retait des colis*/}
@@ -527,13 +527,9 @@ const Reception = () => {
                               <thead className="thead-dark">
                                 <tr>
                                   <th>ID COLIS</th>
-                                  <th>ID LIVRAISON</th>
-                                  <th>VILLE DEPART</th>
-                                  <th>VILLE DESTINATRICE</th>
-                                  <th>EXPEDITEUR</th>
-                                  <th>DESTINATAIRE</th>
-                                  <th>TYPE DE COLIS</th>
-                                  <th>ACTIONS/STATUT</th>
+                                  <th>DESCRIPTION</th>
+                                  <th>DESTINATION</th>
+                                 
                                 </tr>
                               </thead>
 
@@ -546,34 +542,12 @@ const Reception = () => {
                                   })
                                   .map((itemR) => (
                                     <tr key={itemR.numSerie}>
-                                      <td>{itemR.numSerie}</td>
-                                      <td>{itemR.numSerie}</td>
-                                      <td>{itemR.numSerie}</td>
+                                    
                                       <td>{itemR.destination}</td>
-                                      <td>{itemR.expediteur}</td>
-                                      <td>{itemR.destinataire}</td>
-                                      <td>{itemR.nature}</td>
+                                      <td>{itemR.description}</td>
+                                     
                                       <td className="actionsBtn justify-content-center">
-                                        <Button
-                                          color="success"
-                                          className={`${withdrawnStates[itemR.numSerie] ? "btn-error" : "btn-green"
-                                            }`}
-                                        >
-                                          {withdrawnStates[itemR.numSerie]
-                                            ? "Indisponible"
-                                            : itemR.status}
-                                        </Button>
-                                      </td>
-                                      <td className="actionsBtn justify-content-center">
-                                        <Button
-                                          onClick={() => handleOpenModal(itemR)}
-                                          color="success"
-                                          disabled={withdrawnStates[itemR.id]} // Disable if already withdrawn
-                                          className={`${withdrawnStates[itemR.id] ? "btn-error" : "btn-green"
-                                            }`}
-                                        >
-                                          {withdrawnStates[itemR.id] ? "Déjà retiré" : "Retirer"}
-                                        </Button>
+                                       
                                       </td>
                                     </tr>
                                   ))}

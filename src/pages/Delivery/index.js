@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import {  FaEye,  FaPlus} from "react-icons/fa";
+import { FaEye, FaPlus } from "react-icons/fa";
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import Breadcrumbs from '@mui/material/Breadcrumbs'
 import HomeIcon from '@mui/icons-material/Home'
@@ -10,21 +10,21 @@ import { AirportShuttle, LocalShipping } from '@mui/icons-material'
 import Button from '@mui/material/Button';
 import Pagination from "@mui/material/Pagination";
 import { MdSend } from 'react-icons/md';
-import { Modal} from 'react-bootstrap';
+import { Modal } from 'react-bootstrap';
 
 const StyledBreadcrumb = styled(Chip)(({ theme }) => {
-    return {
-        height: '20px',
-        color: 'text-primary'
-    }
+  return {
+    height: '20px',
+    color: 'text-primary'
+  }
 });
 
 
 
 const Delivery = () => {
 
-    
-    const [visibleRow, setVisibleRow] = useState(null);
+
+  const [visibleRow, setVisibleRow] = useState(null);
 
   const [buses, setBuses] = useState([]);
   const [drivers, setDrivers] = useState([]);
@@ -32,13 +32,13 @@ const Delivery = () => {
   const [apiResults, setApiResults] = useState([]);
   const [error, setError] = useState(null);
 
-    const [deliveries, setDeliveries] = useState([]);
+  const [deliveries, setDeliveries] = useState([]);
   const [packages, setPackages] = useState({});
   const [selectedPackages, setSelectedPackages] = useState([]);
   const [newDeliveryId, setNewDeliveryId] = useState('');
 
   const bearerToken = "eyJhbGciOiJIUzUxMiJ9.eyJhZ2VuY2UiOiJZYW91bmRlIiwibWF0cmljdWxlIjoiRkktMDAxIiwic3ViIjoiRkktMDAxIiwiaWF0IjoxNzU2MzIyMTQ0LCJleHAiOjE3NTYzNDAxNDR9.qJZyWGsxQNXikpxfvO4Td257Vh4qGRzinr9PZ7fv13AmfODNR4xV-DJXiOhmjdRDwsy_f-SI0UIkjWJUs_RtEg";
-  
+
   const getDriver = (delivery) => {
     // Mock driver data - replace with actual API call
     return 'KAMDEM';
@@ -47,7 +47,7 @@ const Delivery = () => {
   // Fetch deliveries from Spring Boot API
   const fetchDeliveries = async () => {
     try {
-      
+
       if (!bearerToken) {
         throw new Error('Token d\'authentification manquant. Veuillez vous reconnecter.');
       }
@@ -70,14 +70,14 @@ const Delivery = () => {
 
       const data = await response.json();
       console.log("first")
-      console.log(JSON.stringify(data,2,null))
+      console.log(JSON.stringify(data, 2, null))
       setDeliveries(data);
       setLoading(false);
     } catch (err) {
       console.error('Error fetching deliveries:', err);
       setError('Erreur lors du chargement des livraisons: ' + err.message);
       setLoading(false);
-      
+
       // Redirect to login if authentication error
       if (err.message.includes('Token') || err.message.includes('Session')) {
         // Uncomment the line below if you want to redirect to login
@@ -88,7 +88,7 @@ const Delivery = () => {
 
   const fetchPackagesForDelivery = async (deliveryId) => {
     try {
-      
+
       if (!bearerToken) {
         throw new Error('Token d\'authentification manquant');
       }
@@ -122,7 +122,7 @@ const Delivery = () => {
   };
 
 
-    const formatDate = (dateString) => {
+  const formatDate = (dateString) => {
     if (!dateString) return 'N/A';
     return new Date(dateString).toLocaleDateString('fr-FR', {
       year: 'numeric',
@@ -133,7 +133,7 @@ const Delivery = () => {
     });
   };
 
-    const getStatusColor = (status) => {
+  const getStatusColor = (status) => {
     switch (status) {
       case 'En attente départ':
         return 'bg-yellow-500 text-white';
@@ -146,7 +146,7 @@ const Delivery = () => {
     }
   };
 
-    const toggleDetails = async (deliveryId) => {
+  const toggleDetails = async (deliveryId) => {
     if (visibleRow === deliveryId) {
       setVisibleRow(null);
     } else {
@@ -158,57 +158,57 @@ const Delivery = () => {
     }
   };
 
-    const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState({
     busId: '',
     driverId: ''
   });
 
 
- const handleSubmit = async () => {
+  const handleSubmit = async () => {
     setLoading(true);
     setError(null);
 
 
     try {
-        const apiUrl = `http://localhost:8080/delivery`;
-        
-        // Structure du body corrigée
-        const requestBody = {
-            driver: formData.driverId || '',
-            bus: formData.busId || '',
-        };
+      const apiUrl = `http://localhost:8080/delivery`;
 
-        console.log('API URL:', apiUrl);
-        console.log('Request Body:', requestBody);
+      // Structure du body corrigée
+      const requestBody = {
+        driver: formData.driverId || '',
+        bus: formData.busId || '',
+      };
 
-        const response = await fetch(apiUrl, {
-            method: 'POST',
-            headers: {
-                'Authorization': `Bearer ${bearerToken}`,
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(requestBody) // Convertit l'objet JS en chaîne JSON
-        });
+      console.log('API URL:', apiUrl);
+      console.log('Request Body:', requestBody);
 
-        if (!response.ok) {
-            const errorData = await response.json().catch(() => ({}));
-            throw new Error(`HTTP error! status: ${response.status}. ${errorData.message || ''}`);
-        }
+      const response = await fetch(apiUrl, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${bearerToken}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(requestBody) // Convertit l'objet JS en chaîne JSON
+      });
 
-        const data = await response.json();
-        setApiResults(data);
-        alert("Delivery created successfully")
-        console.log('Delivery created successfully:', data);
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(`HTTP error! status: ${response.status}. ${errorData.message || ''}`);
+      }
+
+      const data = await response.json();
+      setApiResults(data);
+      alert("Delivery created successfully")
+      console.log('Delivery created successfully:', data);
 
     } catch (err) {
-        setError(err.message);
-        console.error('API Error:', err);
+      setError(err.message);
+      console.error('API Error:', err);
     } finally {
-        setLoading(false);
+      setLoading(false);
     }
-};
+  };
 
-    
+
   const handlePackageSelect = (packageId) => {
     setSelectedPackages(prev => {
       if (prev.includes(packageId)) {
@@ -227,14 +227,14 @@ const Delivery = () => {
     setShowModal(true);
   };
 
-    const [showForm, setShowForm] = useState(false);
+  const [showForm, setShowForm] = useState(false);
 
 
-    const handleButtonClick = () => {
-        setShowForm(!showForm);
-    };
+  const handleButtonClick = () => {
+    setShowForm(!showForm);
+  };
 
-      useEffect(() => {
+  useEffect(() => {
     const fetchBuses = async () => {
       if (!bearerToken) {
         setError('Bearer token is required');
@@ -243,7 +243,7 @@ const Delivery = () => {
 
       setLoading(true);
       setError(null);
-      
+
       try {
         const response = await fetch('http://localhost:8080/buses', {
           method: 'GET',
@@ -259,10 +259,10 @@ const Delivery = () => {
 
         const data = await response.json();
         console.log('Bus API Response:', data);
-        
+
         // Extract matricule from the API response
         let busMatricules = [];
-        
+
         if (Array.isArray(data)) {
           // If direct array, extract matricule from each bus object
           busMatricules = data.map(bus => {
@@ -280,7 +280,7 @@ const Delivery = () => {
           console.error('Unexpected API response structure:', data);
           throw new Error('Invalid API response format');
         }
-        
+
         console.log('Extracted bus matricules:', busMatricules);
         setBuses(busMatricules);
       } catch (err) {
@@ -299,7 +299,7 @@ const Delivery = () => {
 
       setLoading(true);
       setError(null);
-      
+
       try {
         const response = await fetch('http://localhost:8080/drivers/available', {
           method: 'GET',
@@ -315,10 +315,10 @@ const Delivery = () => {
 
         const data = await response.json();
         console.log('Bus API Response:', data);
-        
+
         // Extract matricule from the API response
         let DriversMatricules = [];
-        
+
         if (Array.isArray(data)) {
           // If direct array, extract matricule from each bus object
           DriversMatricules = data.map(driver => {
@@ -336,7 +336,7 @@ const Delivery = () => {
           console.error('Unexpected API response structure:', data);
           throw new Error('Invalid API response format');
         }
-        
+
         console.log('Extracted bus matricules:', drivers);
         setDrivers(DriversMatricules);
       } catch (err) {
@@ -351,22 +351,22 @@ const Delivery = () => {
     fetchDrivers();
   }, [bearerToken]);
 
-    const [selectedColis, setSelectedColis] = useState([]);
-    const [showModal, setShowModal] = useState(false);
+  const [selectedColis, setSelectedColis] = useState([]);
+  const [showModal, setShowModal] = useState(false);
 
-    const colisData = [
-        { id: 1, colisId: '#C1', nature: 'Document', description: 'Passeport', expediteur: 'John Doe', destination: 'Yaoundé', prix: 5000 },
-        { id: 2, colisId: '#C2', nature: 'Electronics', description: 'Mobile Phone', expediteur: 'Paul Smith', destination: 'Douala', prix: 15000 },    
-    ];
+  const colisData = [
+    { id: 1, colisId: '#C1', nature: 'Document', description: 'Passeport', expediteur: 'John Doe', destination: 'Yaoundé', prix: 5000 },
+    { id: 2, colisId: '#C2', nature: 'Electronics', description: 'Mobile Phone', expediteur: 'Paul Smith', destination: 'Douala', prix: 15000 },
+  ];
 
-   
-    const handleCheckboxChange = (id) => {
-        if (selectedColis.includes(id)) {
-            setSelectedColis(selectedColis.filter((colisId) => colisId !== id));
-        } else {
-            setSelectedColis([...selectedColis, id]);
-        }
-    };
+
+  const handleCheckboxChange = (id) => {
+    if (selectedColis.includes(id)) {
+      setSelectedColis(selectedColis.filter((colisId) => colisId !== id));
+    } else {
+      setSelectedColis([...selectedColis, id]);
+    }
+  };
 
 
   const handleConfirmTransfer = async () => {
@@ -392,7 +392,7 @@ const Delivery = () => {
           const response = await fetch(`http://localhost:8080/changePacket/${packageNumSerie}/${newDeliveryId}`, {
             method: 'POST',
             credentials: 'include',
-            headers: { 
+            headers: {
               'Authorization': `Bearer ${bearerToken}`,
               'Content-Type': 'application/json'
             }
@@ -410,7 +410,7 @@ const Delivery = () => {
         } catch (err) {
           errorCount++;
           errors.push(`Colis ${packageNumSerie}: ${err.message}`);
-          
+
           // If it's an auth error, stop the process
           if (err.message.includes('Session expirée') || err.message.includes('Token')) {
             alert(err.message);
@@ -434,11 +434,11 @@ const Delivery = () => {
         setSelectedPackages([]);
         setNewDeliveryId('');
         setShowModal(false);
-        
+
         // Refresh data
         await fetchDeliveries();
       }
-      
+
     } catch (err) {
       console.error('Transfer error:', err);
       alert('Erreur lors du transfert: ' + err.message);
@@ -451,16 +451,16 @@ const Delivery = () => {
       // await fetch(`/api/deliveries/${deliveryId}/start`, {
       //   method: 'POST'
       // });
-      
+
       console.log('Starting delivery:', deliveryId);
-      
+
       // Update local state
-      setDeliveries(prev => prev.map(delivery => 
-        delivery.labelLivraison === deliveryId 
+      setDeliveries(prev => prev.map(delivery =>
+        delivery.labelLivraison === deliveryId
           ? { ...delivery, status: 'En chemin' }
           : delivery
       ));
-      
+
       alert('Livraison démarrée');
     } catch (err) {
       alert('Erreur lors du démarrage de la livraison');
@@ -472,9 +472,9 @@ const Delivery = () => {
       // Replace with your actual API endpoint
       const newId = prompt('Entrez le nouvel ID de livraison:');
       if (!newId) return;
-      
+
       console.log('Transferring full delivery:', deliveryId, 'to:', newId);
-      
+
       alert('Livraison complète transférée');
       fetchDeliveries();
     } catch (err) {
@@ -482,216 +482,237 @@ const Delivery = () => {
     }
   };
 
-    useEffect(() => {
+  useEffect(() => {
     fetchDeliveries();
   }, []);
 
-    return (
-        <>
-            <div className='right-content w-100'>
-                <div className='card shadow border-0 w-100 d-flex flex-row p-4'>
-                    <h5 className='mb-0'>Livraison des colis</h5>
-                    <Breadcrumbs aria-label='breadcrumb' className='breadcrumbs'>
-                        <StyledBreadcrumb
-                            className='styledbreadcrumbs'
-                            component="a"
-                            href="/"
-                            label="Dashboard"
-                            icon={<HomeIcon fontSize="small" />}
-                        />
+  return (
+    <>
+      <div className='right-content w-100'>
+        <div className='card shadow border-0 w-100 d-flex flex-row p-4'>
+          <h5 className='mb-0'>Livraison des colis</h5>
+          <Breadcrumbs aria-label='breadcrumb' className='breadcrumbs'>
+            <StyledBreadcrumb
+              className='styledbreadcrumbs'
+              component="a"
+              href="/"
+              label="Dashboard"
+              icon={<HomeIcon fontSize="small" />}
+            />
 
 
-                        <StyledBreadcrumb
-                            className='styledbreadcrumbs'
-                            label="Livraisons"
-                            href="#"
-                            deleteIcon={<ExpandMoreIcon />}
-                        />
-                    </Breadcrumbs>
-                </div>
-                <div >
-                    <Link to={"#"} onClick={handleButtonClick}> {/* Using "#" to stay on the page */}
-                        <button type="submit" className="btn btn-success w-100">
-                            <span className='icon-delivery'><AirportShuttle /></span>
-                            CLIQUEZ ICI POUR CREER UNE NOUVELLE LIVRAISON
-                        </button>
-                    </Link>
-                </div>
-                {showForm && (
-                    <div className="card mt-4 p-4">
-                        <h5 className='text-center'>Création  d'une Nouvelle Livraison</h5>
-                        <form>
-                            <div className="form-group">
-                                <label htmlFor="matricule">Matricule du Bus</label>
-                                <select className="form-control" id="matricule" value={formData.busId}  onChange={(e) => setFormData({...formData, busId: e.target.value})} required>
-          <option value="" disabled>
-          {loading ? 'Chargement des bus...' : 'Choisissez le matricule du bus'}
-          </option>
-        {buses.map((matricule, index) => (
-          <option key={index} value={matricule}>
-            {matricule}
-          </option>
-        ))}
-                                </select>
-                            </div>
+            <StyledBreadcrumb
+              className='styledbreadcrumbs'
+              label="Livraisons"
+              href="#"
+              deleteIcon={<ExpandMoreIcon />}
+            />
+          </Breadcrumbs>
+        </div>
+        <div >
+          <Link to={"#"} onClick={handleButtonClick}> {/* Using "#" to stay on the page */}
+            <button type="submit" className="btn btn-success w-100">
+              <span className='icon-delivery'><AirportShuttle /></span>
+              CLIQUEZ ICI POUR CREER UNE NOUVELLE LIVRAISON
+            </button>
+          </Link>
+        </div>
+        {showForm && (
+          <div className="card mt-4 p-4">
+            <h5 className='text-center'>Création  d'une Nouvelle Livraison</h5>
+            <form>
+              <div className="form-group">
+                <label htmlFor="matricule">Matricule du Bus</label>
+                <select className="form-control" id="matricule" value={formData.busId} onChange={(e) => setFormData({ ...formData, busId: e.target.value })} required>
+                  <option value="" disabled>
+                    {loading ? 'Chargement des bus...' : 'Choisissez le matricule du bus'}
+                  </option>
+                  {buses.map((matricule, index) => (
+                    <option key={index} value={matricule}>
+                      {matricule}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-                            <div className="form-group">
-                                <label htmlFor="chauffeur">Chauffeur Bus</label>
-                                <select className="form-control" id="chauffeur" value={formData.driverId}     onChange={(e) => setFormData({...formData, driverId: e.target.value})} required>
-                                         <option value="" disabled>
-          {loading ? 'Chargement des chauffeurs...' : 'Choisissez le matricule du chauffeur'}
-        </option>
-        {drivers.map((matricule, index) => (
-          <option key={index} value={matricule}>
-            {matricule}
-          </option>
-        ))}
-                                </select>
-                            </div>
+              <div className="form-group">
+                <label htmlFor="chauffeur">Chauffeur Bus</label>
+                <select className="form-control" id="chauffeur" value={formData.driverId} onChange={(e) => setFormData({ ...formData, driverId: e.target.value })} required>
+                  <option value="" disabled>
+                    {loading ? 'Chargement des chauffeurs...' : 'Choisissez le matricule du chauffeur'}
+                  </option>
+                  {drivers.map((matricule, index) => (
+                    <option key={index} value={matricule}>
+                      {matricule}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-                            <button type="submit" onClick = {handleSubmit} className="btn btn-success mt-3">Soumettre</button>
-                        </form>
+              <div className="form-group">
+                <label htmlFor="agency">Agence de destination</label>
+                <select
+                  className="form-control"
+                  id="agency"
+                  value={formData.destination}
+                  onChange={(e) => setFormData({ ...formData, destination: e.target.value })}
+                  required
+                >
+                  <option value="" disabled>
+                    {loading ? 'Chargement des agences...' : 'Choisissez une agence'}
+                  </option>
+                  {drivers.map((agencyName, index) => (
+                    <option key={index} value={agencyName}>
+                      {agencyName}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-                    </div>
-                )}
+
+              <button type="submit" onClick={handleSubmit} className="btn btn-success mt-3">Soumettre</button>
+            </form>
+
+          </div>
+        )}
 
 
-                <div className='title-table card shadow2 border-0 w-100 flex-row d-flex'>
+        <div className='title-table card shadow2 border-0 w-100 flex-row d-flex'>
 
-                    <h3 className="hd">Table des Livraisons</h3>
+          <h3 className="hd">Table des Livraisons</h3>
 
-                    <div className="button-right">
-                        <p> Trier par : </p>
-                        <Button className="flex-button btn-yellow2">En attente</Button>
-                        <Button className="flex-button btn-green2">En chemin</Button>
-                        <Button className="flex-button btn-error2">Arrivé</Button>
+          <div className="button-right">
+            <p> Trier par : </p>
+            <Button className="flex-button btn-yellow2">En attente</Button>
+            <Button className="flex-button btn-green2">En chemin</Button>
+            <Button className="flex-button btn-error2">Arrivé</Button>
 
-                    </div>
+          </div>
 
-                </div>
+        </div>
 
-                    {/*responsive table */}
+        {/*responsive table */}
 
-                    <div className="card shadow border-0 p-3 mt-4">
-<div className="table-responsive mt-3">
-        <table className="table table-bordered v-align">
-          <thead className="thead-dark">
-            <tr>
-              <th className="border border-gray-300 p-3 text-left">UID Livraison</th>
-              <th className="border border-gray-300 p-3 text-left">Destination</th>
-              <th className="border border-gray-300 p-3 text-left">Source</th>
-              <th className="border border-gray-300 p-3 text-left">Matricule Bus</th>
-              <th className="border border-gray-300 p-3 text-left">Chauffeur Bus</th>
-              <th className="border border-gray-300 p-3 text-left">Date Départ</th>
-              <th className="border border-gray-300 p-3 text-left">Actions</th>
-              <th className="border border-gray-300 p-3 text-left">État de la Livraison</th>
-            </tr>
-          </thead>
-          <tbody>
-            {deliveries.map((delivery, index) => (
-              <React.Fragment key={delivery.labelLivraison}>
-                <tr className={index % 2 === 0 ? 'bg-gray-50' : 'bg-white'}>
-                  <td className="border border-gray-300 p-3">{delivery.labelLivraison}</td>
-                  <td className="border border-gray-300 p-3">{delivery.villeArrivee}</td>
-                  <td className="border border-gray-300 p-3">{delivery.villeDepart}</td>
-                  <td className="border border-gray-300 p-3">{delivery.bus?.matricule || 'N/A'}</td>
-                  <td className="border border-gray-300 p-3">{getDriver(delivery)}</td>
-                  <td className="border border-gray-300 p-3">{formatDate(delivery.depart)}</td>
-                                <td>
-                                        <div className="actions d-flex align-items-center justify-content-center">
-                                            <Button color="secondary" className="secondary" onClick={() => toggleDetails(delivery.labelLivraison)}>
-                                                <span className="icon-container">
-                                                    <FaEye />
-                                                    <span className="tooltip-text">Voir tous les colis</span>
-                                                </span>
-                                            </Button>
-
-                                            <Button color="primary" className="primary">
-                                                <span className="icon-container">
-                                                    <Link to={`/send-package/${delivery.labelLivraison}`}>
-                                                        <FaPlus />
-                                                    </Link>
-                                                    <span className="tooltip-text">Ajouter un colis</span>
-                                                </span>
-                                            </Button>
-
-                                            <Button color="success"  onClick={() => handleFullDeliveryTransfer(delivery.labelLivraison)} className="success">
-                                                <span className="icon-container">
-                                                    <MdSend />
-                                                    <span className="tooltip-text">Transférer toute la livraison</span>
-                                                </span>
-                                            </Button>
-
-                       {delivery.status === 'En attente départ' && (
-                                            <Button color="info"  onClick={() => handleStartDelivery(delivery.labelLivraison)} className="info">
-                                                <span className="icon-container">
-                                                    <LocalShipping />
-                                                    <span className="tooltip-text">Départ Livraison</span>
-                                                </span>
-                                            </Button>
-                                              )}
-                                        </div>
-                                    </td>
-                                    <td className="actionsBtn justify-content-center">
-                                        <Button color="secondary" className="btn-${getStatusColor(delivery.status)}"> {delivery.status} </Button>
-                                    </td>
+        <div className="card shadow border-0 p-3 mt-4">
+          <div className="table-responsive mt-3">
+            <table className="table table-bordered v-align">
+              <thead className="thead-dark">
+                <tr>
+                  <th className="border border-gray-300 p-3 text-left">UID Livraison</th>
+                  <th className="border border-gray-300 p-3 text-left">Destination</th>
+                  <th className="border border-gray-300 p-3 text-left">Source</th>
+                  <th className="border border-gray-300 p-3 text-left">Matricule Bus</th>
+                  <th className="border border-gray-300 p-3 text-left">Chauffeur Bus</th>
+                  <th className="border border-gray-300 p-3 text-left">Date Départ</th>
+                  <th className="border border-gray-300 p-3 text-left">Actions</th>
+                  <th className="border border-gray-300 p-3 text-left">État de la Livraison</th>
                 </tr>
-                
-                {visibleRow === delivery.labelLivraison && packages[delivery.labelLivraison] && (
-                  <tr>
-                    <td colSpan="8">
-                      <div>
-                        <table className="table table-bordered">
-                          <thead className="beneath-table">
-                            <tr>
-                              <th className="border border-gray-300 p-2">Sélectionner</th>
-                              <th className="border border-gray-300 p-2">ID Colis</th>
-                              <th className="border border-gray-300 p-2">Nature</th>
-                              <th className="border border-gray-300 p-2">Description</th>
-                              <th className="border border-gray-300 p-2">Nom Expéditeur</th>
-                              <th className="border border-gray-300 p-2">Destination</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {packages[delivery.labelLivraison].map((pkg, pkgIndex) => (
-                              <tr key={pkg.numSerie} className={pkgIndex % 2 === 0 ? 'bg-white' : 'bg-gray-100'}>
-                                <td className="border border-gray-300 p-2 text-center">
-                                  <input
-                                    type="checkbox"
-                                    checked={selectedPackages.includes(pkg.numSerie)}
-                                    onChange={() => handlePackageSelect(pkg.numSerie)}
-                                    className="w-4 h-4"
-                                  />
-                                </td>
-                                <td className="border border-gray-300 p-2">{pkg.numSerie}</td>
-                                <td className="border border-gray-300 p-2">{pkg.nature}</td>
-                                <td className="border border-gray-300 p-2">{pkg.description}</td>
-                                <td className="border border-gray-300 p-2">{pkg.exp_number}</td>
-                                <td className="border border-gray-300 p-2">{pkg.destination}</td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                        
-                        <button
-                          onClick={handleTransferClick}
-                          className="mt-3 bg-blue-500 hover:bg-blue-600 text-black px-4 py-2 rounded"
-                        >
-                          Transférer les colis sélectionnés
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                )}
-              </React.Fragment>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      
-      {/* Transfer Modal */}
-      
-      {/*{showModal && (
+              </thead>
+              <tbody>
+                {deliveries.map((delivery, index) => (
+                  <React.Fragment key={delivery.labelLivraison}>
+                    <tr className={index % 2 === 0 ? 'bg-gray-50' : 'bg-white'}>
+                      <td className="border border-gray-300 p-3">{delivery.labelLivraison}</td>
+                      <td className="border border-gray-300 p-3">{delivery.villeArrivee}</td>
+                      <td className="border border-gray-300 p-3">{delivery.villeDepart}</td>
+                      <td className="border border-gray-300 p-3">{delivery.bus?.matricule || 'N/A'}</td>
+                      <td className="border border-gray-300 p-3">{getDriver(delivery)}</td>
+                      <td className="border border-gray-300 p-3">{formatDate(delivery.depart)}</td>
+                      <td>
+                        <div className="actions d-flex align-items-center justify-content-center">
+                          <Button color="secondary" className="secondary" onClick={() => toggleDetails(delivery.labelLivraison)}>
+                            <span className="icon-container">
+                              <FaEye />
+                              <span className="tooltip-text">Voir tous les colis</span>
+                            </span>
+                          </Button>
+
+                          <Button color="primary" className="primary">
+                            <span className="icon-container">
+                              <Link to={`/send-package/${delivery.labelLivraison}`}>
+                                <FaPlus />
+                              </Link>
+                              <span className="tooltip-text">Ajouter un colis</span>
+                            </span>
+                          </Button>
+
+                          <Button color="success" onClick={() => handleFullDeliveryTransfer(delivery.labelLivraison)} className="success">
+                            <span className="icon-container">
+                              <MdSend />
+                              <span className="tooltip-text">Transférer toute la livraison</span>
+                            </span>
+                          </Button>
+
+                          {delivery.status === 'En attente départ' && (
+                            <Button color="info" onClick={() => handleStartDelivery(delivery.labelLivraison)} className="info">
+                              <span className="icon-container">
+                                <LocalShipping />
+                                <span className="tooltip-text">Départ Livraison</span>
+                              </span>
+                            </Button>
+                          )}
+                        </div>
+                      </td>
+                      <td className="actionsBtn justify-content-center">
+                        <Button color="secondary" className="btn-${getStatusColor(delivery.status)}"> {delivery.status} </Button>
+                      </td>
+                    </tr>
+
+                    {visibleRow === delivery.labelLivraison && packages[delivery.labelLivraison] && (
+                      <tr>
+                        <td colSpan="8">
+                          <div>
+                            <table className="table table-bordered">
+                              <thead className="beneath-table">
+                                <tr>
+                                  <th className="border border-gray-300 p-2">Sélectionner</th>
+                                  <th className="border border-gray-300 p-2">ID Colis</th>
+                                  <th className="border border-gray-300 p-2">Nature</th>
+                                  <th className="border border-gray-300 p-2">Description</th>
+                                  <th className="border border-gray-300 p-2">Nom Expéditeur</th>
+                                  <th className="border border-gray-300 p-2">Destination</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {packages[delivery.labelLivraison].map((pkg, pkgIndex) => (
+                                  <tr key={pkg.numSerie} className={pkgIndex % 2 === 0 ? 'bg-white' : 'bg-gray-100'}>
+                                    <td className="border border-gray-300 p-2 text-center">
+                                      <input
+                                        type="checkbox"
+                                        checked={selectedPackages.includes(pkg.numSerie)}
+                                        onChange={() => handlePackageSelect(pkg.numSerie)}
+                                        className="w-4 h-4"
+                                      />
+                                    </td>
+                                    <td className="border border-gray-300 p-2">{pkg.numSerie}</td>
+                                    <td className="border border-gray-300 p-2">{pkg.nature}</td>
+                                    <td className="border border-gray-300 p-2">{pkg.description}</td>
+                                    <td className="border border-gray-300 p-2">{pkg.exp_number}</td>
+                                    <td className="border border-gray-300 p-2">{pkg.destination}</td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+
+                            <button
+                              onClick={handleTransferClick}
+                              className="mt-3 bg-blue-500 hover:bg-blue-600 text-black px-4 py-2 rounded"
+                            >
+                              Transférer les colis sélectionnés
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    )}
+                  </React.Fragment>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Transfer Modal */}
+
+          {/*{showModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg p-6 max-w-md w-full mx-4">
             <div className="flex justify-between items-center mb-4">
@@ -736,40 +757,40 @@ const Delivery = () => {
         </div>
       )}*/}
 
-                                                      <Modal show={showModal} onHide={() => setShowModal(false)}>
-                                                          <Modal.Header closeButton>
-                                                              <Modal.Title>Transférer Colis</Modal.Title>
-                                                          </Modal.Header>
-                                                          <Modal.Body>
-                                                              <label htmlFor="livraisonId">Nouvelle Livraison ID</label>
-                                                              <input
-                                                                  type="text"
-                                                                  id="livraisonId"
-                                                                  className="form-control"
-                                                                  value={newDeliveryId}
-                                                                  onChange={(e) => setNewDeliveryId(e.target.value)}
-                                                                  placeholder="Entrez le nouvel ID de livraison"
-                                                              />
-                                                          </Modal.Body>
-                                                          <Modal.Footer>
-                                                              <Button variant="secondary" onClick={() => setShowModal(false)}>
-                                                                  Annuler
-                                                              </Button>
-                                                              <Button variant="primary" onClick={handleConfirmTransfer}>
-                                                                  Confirmer le transfert
-                                                              </Button>
-                                                          </Modal.Footer>
-                                                      </Modal>
+          <Modal show={showModal} onHide={() => setShowModal(false)}>
+            <Modal.Header closeButton>
+              <Modal.Title>Transférer Colis</Modal.Title>
+            </Modal.Header>
+            <Modal.Body>
+              <label htmlFor="livraisonId">Nouvelle Livraison ID</label>
+              <input
+                type="text"
+                id="livraisonId"
+                className="form-control"
+                value={newDeliveryId}
+                onChange={(e) => setNewDeliveryId(e.target.value)}
+                placeholder="Entrez le nouvel ID de livraison"
+              />
+            </Modal.Body>
+            <Modal.Footer>
+              <Button variant="secondary" onClick={() => setShowModal(false)}>
+                Annuler
+              </Button>
+              <Button variant="primary" onClick={handleConfirmTransfer}>
+                Confirmer le transfert
+              </Button>
+            </Modal.Footer>
+          </Modal>
 
-                        <div className="d-flex tableFooter">
-                            <p>Showing <b>5</b> of <b>20</b> results</p>
-                            <Pagination count={20} color="success" className="pagination" showFirstButton showLastButton />
-                        </div>
-                    </div>
-                </div>
+          <div className="d-flex tableFooter">
+            <p>Showing <b>5</b> of <b>20</b> results</p>
+            <Pagination count={20} color="success" className="pagination" showFirstButton showLastButton />
+          </div>
+        </div>
+      </div>
 
-        </>
-    )
+    </>
+  )
 }
 
 export default Delivery
