@@ -70,7 +70,7 @@ const Buses = () => {
 
                         <StyledBreadcrumb
                             className='styledbreadcrumbs'
-                            label="Agences"
+                            label="Véhicules"
                             href="#"
                             deleteIcon={<ExpandMoreIcon />}
                         />
@@ -82,7 +82,7 @@ const Buses = () => {
                     <div className='agencyhead'>
                         <h3 className="hd">Liste des Véhicules</h3>
                         <Link to={'/newBus'}>
-                            <Button className="btn-blue btn-lg btn-round">Nouveau Bus</Button>
+                            <Button className="btn-blue btn-lg btn-round">Nouveau Véhicule</Button>
 
                         </Link>
                     </div>

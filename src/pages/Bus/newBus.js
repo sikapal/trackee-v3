@@ -52,7 +52,7 @@ const NewBus = () => {
             <div className='row align-items-center justify-content-center'>
               <div className='col-sm-8 '>
                 <div className='card p-4 '>
-                  <h5 className='align-items-center justify-content-center d-flex'><strong>Enregistrer un nouveau véhicules</strong></h5>
+                  <h5 className='align-items-center justify-content-center d-flex'><strong>Enregistrer un nouveau véhicule</strong></h5>
                   <div className='form-group mt-3'>
                     <h6>Numéro d'immatriculation</h6>
                     <input type='text' className='input-50'  />

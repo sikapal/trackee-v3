@@ -50,7 +50,7 @@ const EditBus = () => {
           <div className='row align-items-center justify-content-center'>
             <div className='col-sm-8 '>
               <div className='card p-4 '>
-                <h5 className='align-items-center justify-content-center d-flex'><strong>Modifier l'agence</strong></h5>
+                <h5 className='align-items-center justify-content-center d-flex'><strong>Modifier le véhicule</strong></h5>
                 <div className='form-group mt-3'>
                   <h6>UID BUS</h6>
                   <input type='text' className='input-50' placeholder='1' readOnly/>
